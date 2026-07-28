@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema web estático de gestión para Lavandería Ortiz">
+    <title>Lavandería Ortiz — Versión estática</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-authenticated="false">
+    <section id="login" class="login-screen">
+        <div class="login-card">
+            <div class="brand-mark" aria-hidden="true">💧</div>
+            <h1>Lavandería Ortiz</h1>
+            <p>Tu ropa en las mejores manos</p>
+
+            <form id="loginForm" novalidate>
+                <label for="usuario">Usuario</label>
+                <input id="usuario" name="usuario" type="text" autocomplete="username"
+                       maxlength="50" placeholder="Ingrese su usuario" required>
+
+                <label for="password">Contraseña</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password"
+                           autocomplete="current-password"
+                           placeholder="Ingrese su contraseña" required>
+                    <button id="verPassword" class="icon-button" type="button"
+                            aria-label="Mostrar contraseña">👁</button>
+                </div>
+
+                <button class="button primary full" type="submit">
+                    Iniciar sesión
+                </button>
+                <p class="login-help">Acceso inicial: <strong>admin</strong> / <strong>1234</strong></p>
+                <p class="login-help">Las cuentas nuevas las registra un Administrador.</p>
+                <p class="login-help static-note">Versión estática: los datos se guardan únicamente en este navegador.</p>
+            </form>
+        </div>
+    </section>
+
+    <div id="app" class="app-shell hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span aria-hidden="true">💧</span>
+                <div>
+                    <strong>Lavandería</strong>
+                    <small>Ortiz Estática</small>
+                </div>
+            </div>
+
+            <nav aria-label="Navegación principal">
+                <button class="nav-link active" data-view="inicio" type="button">
+                    <span>⌂</span> Inicio
+                </button>
+                <button class="nav-link" data-view="usuarios" data-admin-only type="button">
+                    <span>🔐</span> Usuarios
+                </button>
+                <button class="nav-link" data-view="servicios" type="button">
+                    <span>🧺</span> Servicios
+                </button>
+                <button class="nav-link" data-view="clientes" type="button">
+                    <span>👥</span> Clientes
+                </button>
+                <button class="nav-link" data-view="pedidos" type="button">
+                    <span>📦</span> Pedidos
+                </button>
+                <button class="nav-link" data-view="pagos" type="button">
+                    <span>💳</span> Pagos
+                </button>
+                <button class="nav-link" data-view="entregas" type="button">
+                    <span>🚚</span> Entregas
+                </button>
+                <button class="nav-link" data-view="promociones" type="button">
+                    <span>🏷</span> Promociones
+                </button>
+                <button class="nav-link" data-view="contacto" type="button">
+                    <span>✉</span> Contacto
+                </button>
+            </nav>
+
+            <div class="sidebar-user">
+                <span class="avatar" aria-hidden="true">👤</span>
+                <div>
+                    <strong id="sessionName">Usuario</strong>
+                    <small id="sessionRole"></small>
+                </div>
+                <button id="cerrarSesion" class="logout-button" type="button" title="Cerrar sesión">↪</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú">☰</button>
+                <span class="static-mode-badge" title="No requiere PHP, MySQL ni XAMPP">Modo estático</span>
+                <div>
+                    <span id="fechaActual"></span>
+                    <strong id="horaActual"></strong>
+                </div>
+            </header>
+
+            <section id="inicio" class="view">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Panel administrativo</p>
+                        <h1>Bienvenido a Lavandería Ortiz</h1>
+                        <p>Información guardada localmente en este navegador.</p>
+                    </div>
+                    <button class="button primary" type="button" data-action="nuevo-pedido">
+                        + Nuevo pedido
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-icon">📦</span>
+                        <div><strong id="statPedidosHoy">0</strong><p>Pedidos del día</p></div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon">👥</span>
+                        <div><strong id="statClientes">0</strong><p>Clientes registrados</p></div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon">🧺</span>
+                        <div><strong id="statServicios">0</strong><p>Servicios</p></div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon">⏳</span>
+                        <div><strong id="statPendientes">0</strong><p>Pedidos pendientes</p></div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="panel recent-panel">
+                        <div class="panel-header">
+                            <div><h2>Pedidos recientes</h2><p>Últimos movimientos registrados.</p></div>
+                            <button class="text-button" type="button" data-view="pedidos">Ver todos</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>ID</th><th>Cliente</th><th>Entrega</th><th>Estado</th><th>Total</th></tr>
+                                </thead>
+                                <tbody id="recentOrdersBody"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="panel income-panel">
+                        <span class="income-icon">💰</span>
+                        <p>Ingresos registrados hoy</p>
+                        <strong id="statIngresos">$0.00</strong>
+                        <small>Calculado desde la tabla pagos</small>
+                    </article>
+                </div>
+            </section>
+
+            <section id="usuarios" class="view hidden" data-admin-only>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Control de acceso</p>
+                        <h1>Usuarios</h1>
+                        <p>Cuentas de la tabla usuarios con roles Administrador y Empleado.</p>
+                    </div>
+                    <button class="button success" type="button" data-action="nuevo-usuario">+ Nuevo usuario</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="usuariosBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="servicios" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Catálogo</p><h1>Servicios</h1><p>Datos de la tabla servicios.</p></div>
+                    <button class="button success" type="button" data-action="nuevo-servicio">+ Nuevo servicio</button>
+                </div>
+                <div id="servicesGrid" class="services-grid"></div>
+            </section>
+
+            <section id="clientes" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Administración</p><h1>Clientes</h1><p>Registros de la tabla clientes.</p></div>
+                    <button class="button success" type="button" data-action="nuevo-cliente">+ Nuevo cliente</button>
+                </div>
+                <div class="toolbar">
+                    <input id="buscarCliente" type="search" placeholder="Buscar por nombre, teléfono, correo o dirección">
+                    <button class="button secondary" id="exportarClientes" type="button">Exportar CSV</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="clientesBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="pedidos" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Seguimiento</p><h1>Pedidos</h1><p>Pedidos y detalle_pedido relacionados.</p></div>
+                    <button class="button success" type="button" data-action="nuevo-pedido">+ Nuevo pedido</button>
+                </div>
+                <div class="toolbar two-filters">
+                    <input id="buscarPedido" type="search" placeholder="Buscar por ID o cliente">
+                    <select id="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        <option>Recibido</option><option>Pendiente</option><option>En proceso</option>
+                        <option>Listo</option><option>Entregado</option><option>Cancelado</option>
+                    </select>
+                    <button class="button secondary" id="imprimirPedidos" type="button">Imprimir</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Cliente</th><th>Servicios</th><th>Recepción</th><th>Entrega</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="pedidosBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="pagos" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Cobranza</p><h1>Pagos</h1><p>Registros relacionados con cada pedido.</p></div>
+                    <button class="button success" type="button" data-action="nuevo-pago">+ Registrar pago</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="pagosBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="entregas" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Salida</p><h1>Entregas</h1><p>Control de pedidos entregados.</p></div>
+                    <button class="button success" type="button" data-action="nueva-entrega">+ Registrar entrega</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Observaciones</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="entregasBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="promociones" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Beneficios</p><h1>Promociones</h1><p>Promociones y sus relaciones entregadas.</p></div>
+                    <button class="button success" type="button" data-action="nueva-promocion">+ Nueva promoción</button>
+                </div>
+                <div class="table-wrap panel">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Nombre</th><th>Descuento</th><th>Inicio</th><th>Fin</th><th>Clientes</th><th>Servicios</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="promocionesBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="contacto" class="view hidden">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Atención</p><h1>Contacto</h1><p>Información de Lavandería Ortiz.</p></div>
+                </div>
+                <div class="contact-grid">
+                    <form id="formContacto" class="panel form-card">
+                        <h2>Envíanos un mensaje</h2>
+                        <label>Nombre completo<input name="nombre" required></label>
+                        <label>Correo electrónico<input name="correo" type="email" required></label>
+                        <label>Asunto<input name="asunto" required></label>
+                        <label>Mensaje<textarea name="mensaje" rows="5" required></textarea></label>
+                        <button class="button primary" type="submit">Enviar mensaje</button>
+                    </form>
+                    <article class="panel contact-info">
+                        <div class="contact-logo">💧</div>
+                        <h2>Lavandería Ortiz</h2>
+                        <p>📍 Cuautitlán Izcalli, Estado de México</p>
+                        <p>☎ (55) 1234-5678</p>
+                        <p>✉ contacto@lavanderiaortiz.com</p>
+                        <p>🕐 Lunes a sábado, 8:00 a 20:00</p>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="usuarioDialog" class="modal">
+        <form id="usuarioForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla usuarios</p><h2 id="usuarioDialogTitle">Nuevo usuario</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="usuarioId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Nombre completo<input id="usuarioNombre" maxlength="100" required></label>
+                <label class="wide">Nombre de usuario
+                    <input id="usuarioCuenta" minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]+" required>
+                </label>
+                <label>Contraseña
+                    <input id="usuarioPassword" type="password" minlength="6" maxlength="255" autocomplete="new-password">
+                </label>
+                <label>Confirmar contraseña
+                    <input id="usuarioPasswordConfirm" type="password" minlength="6" maxlength="255" autocomplete="new-password">
+                </label>
+                <label class="wide">Rol
+                    <select id="usuarioRol" required>
+                        <option value="Empleado">Empleado</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </label>
+            </div>
+            <p id="usuarioPasswordHelp" class="form-note">La contraseña debe tener al menos 6 caracteres.</p>
+            <p id="usuarioRoleHelp" class="form-note">El Administrador gestiona cuentas; el Empleado registra y actualiza la operación diaria.</p>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar usuario</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="clienteDialog" class="modal">
+        <form id="clienteForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla clientes</p><h2 id="clienteDialogTitle">Nuevo cliente</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="clienteId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Nombre<input id="clienteNombre" maxlength="100" required></label>
+                <label>Teléfono<input id="clienteTelefono" maxlength="15" required></label>
+                <label>Correo<input id="clienteCorreo" type="email" maxlength="100"></label>
+                <label class="wide">Dirección<input id="clienteDireccion" maxlength="150"></label>
+            </div>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar cliente</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="servicioDialog" class="modal">
+        <form id="servicioForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla servicios</p><h2 id="servicioDialogTitle">Nuevo servicio</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="servicioId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Nombre<input id="servicioNombre" maxlength="100" required></label>
+                <label class="wide">Descripción<textarea id="servicioDescripcion" rows="3"></textarea></label>
+                <label>Precio<input id="servicioPrecio" type="number" min="0" step="0.01" required></label>
+            </div>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar servicio</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="pedidoDialog" class="modal">
+        <form id="pedidoForm" method="dialog" class="modal-card large">
+            <div class="modal-header">
+                <div><p class="eyebrow">Pedidos + detalle_pedido</p><h2 id="pedidoDialogTitle">Nuevo pedido</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="pedidoId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Cliente / id_cliente<select id="pedidoCliente" required></select></label>
+                <label>Fecha de recepción<input id="pedidoFecha" type="date" required></label>
+                <label>Fecha de entrega<input id="pedidoFechaEntrega" type="date" required></label>
+                <label>Estado
+                    <select id="pedidoEstado" required>
+                        <option>Recibido</option><option>Pendiente</option><option>En proceso</option>
+                        <option>Listo</option><option>Entregado</option><option>Cancelado</option>
+                    </select>
+                </label>
+                <label>Servicio / id_servicio<select id="pedidoServicio" required></select></label>
+                <label>Cantidad<input id="pedidoCantidad" type="number" min="1" step="1" value="1" required></label>
+                <label>Total calculado<input id="pedidoTotal" type="text" value="$0.00" readonly></label>
+            </div>
+            <p class="form-note">El total se calcula con precio × cantidad. El id_usuario se obtiene de la sesión.</p>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar pedido</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="pagoDialog" class="modal">
+        <form id="pagoForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla pagos</p><h2 id="pagoDialogTitle">Registrar pago</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="pagoId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Pedido / id_pedido<select id="pagoPedido" required></select></label>
+                <label>Fecha<input id="pagoFecha" type="date" required></label>
+                <label>Monto<input id="pagoMonto" type="number" min="0.01" step="0.01" required></label>
+                <label>Método
+                    <select id="pagoMetodo" required><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select>
+                </label>
+                <label>Referencia<input id="pagoReferencia" maxlength="100"></label>
+            </div>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar pago</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="entregaDialog" class="modal">
+        <form id="entregaForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla entregas</p><h2 id="entregaDialogTitle">Registrar entrega</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="entregaId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Pedido / id_pedido<select id="entregaPedido" required></select></label>
+                <label>Fecha<input id="entregaFecha" type="date" required></label>
+                <label>Hora<input id="entregaHora" type="time" required></label>
+                <label>Estado
+                    <select id="entregaEstado" required><option>Pendiente</option><option>Programada</option><option>Entregado</option></select>
+                </label>
+                <label class="wide">Observaciones<textarea id="entregaObservaciones" rows="3"></textarea></label>
+            </div>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar entrega</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="promocionDialog" class="modal">
+        <form id="promocionForm" method="dialog" class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Tabla promociones</p><h2 id="promocionDialogTitle">Nueva promoción</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <input id="promocionId" type="hidden">
+            <div class="form-grid">
+                <label class="wide">Nombre<input id="promocionNombre" maxlength="100" required></label>
+                <label>Descuento (%)<input id="promocionDescuento" type="number" min="0" max="100" step="0.01" required></label>
+                <label>Fecha de inicio<input id="promocionInicio" type="date" required></label>
+                <label>Fecha de fin<input id="promocionFin" type="date" required></label>
+            </div>
+            <div class="modal-actions">
+                <button class="button ghost close-modal" type="button">Cancelar</button>
+                <button class="button primary" type="submit">Guardar promoción</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="detalleDialog" class="modal">
+        <article class="modal-card">
+            <div class="modal-header">
+                <div><p class="eyebrow">Detalle del pedido</p><h2 id="detalleTitle">Pedido</h2></div>
+                <button class="close-modal" type="button" aria-label="Cerrar">×</button>
+            </div>
+            <div id="detalleContent"></div>
+            <div class="modal-actions">
+                <button class="button primary close-modal" type="button">Cerrar</button>
+            </div>
+        </article>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="loader" class="loader hidden" aria-hidden="true"><span></span><p>Cargando información…</p></div>
+
+    <script>window.LAVANDERIA_SESSION = null;</script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
